@@ -109,3 +109,38 @@ def test_public_session_uses_configured_crawler_user_agent(monkeypatch):
         expected = "ExampleCrawler/2.0 +https://example.com/contact"
         assert crawler_user_agent() == expected
         assert session.headers["User-Agent"] == expected
+
+
+@pytest.mark.asyncio
+async def test_configured_user_agent_is_sent_on_outgoing_aiohttp_request(monkeypatch):
+    from aiohttp.resolver import DefaultResolver
+    import utils.safe_http as safe_http
+
+    monkeypatch.setenv("CRAWLER_USER_AGENT", "ExampleCrawler/2.0")
+    monkeypatch.setenv("CRAWLER_CONTACT_URL", "https://example.com/contact")
+    monkeypatch.setattr(safe_http, "PublicResolver", DefaultResolver)
+
+    async def allow_local_request(session, ctx, params):
+        return None
+
+    monkeypatch.setattr(safe_http, "_on_request_start", allow_local_request)
+    seen = {}
+    app = web.Application()
+
+    async def handler(request):
+        seen["user_agent"] = request.headers.get("User-Agent")
+        return web.Response(text="ok")
+
+    app.router.add_get("/", handler)
+    runner = web.AppRunner(app)
+    await runner.setup()
+    site = web.TCPSite(runner, "127.0.0.1", 0)
+    await site.start()
+    port = site._server.sockets[0].getsockname()[1]
+    try:
+        async with public_session() as session:
+            async with session.get(f"http://127.0.0.1:{port}/") as response:
+                assert response.status == 200
+        assert seen["user_agent"] == "ExampleCrawler/2.0 +https://example.com/contact"
+    finally:
+        await runner.cleanup()
