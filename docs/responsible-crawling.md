@@ -27,7 +27,7 @@ Configure each domain with the existing domain settings:
 - page_frequency controls how often a page is revisited.
 - sitemap_frequency controls sitemap refresh cadence.
 
-Start conservatively. A practical initial policy is one request per second per domain and a page revisit frequency no shorter than 60 seconds, then adjust only when the site owner and capacity allow it. These are operational starting points, not guarantees that a site's infrastructure can sustain the rate. Reduce concurrency and frequency on 429/503 responses and respect Retry-After.
+Start conservatively. The README example uses a 100-requests-per-minute domain limit, a 60-second page frequency and a 3,600-second sitemap frequency; these are configuration examples, not universally safe defaults. For a new domain, begin at 60 requests per minute or lower and revisit pages no more often than hourly unless the site owner has agreed to a higher rate. Reduce concurrency and frequency on 429/503 responses and respect Retry-After.
 
 The crawler's rate limiter applies per domain using the configured rate limit. Do not use concurrency as a substitute for a rate policy.
 
