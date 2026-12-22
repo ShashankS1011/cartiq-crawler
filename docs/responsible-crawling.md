@@ -17,7 +17,7 @@ CRAWLER_USER_AGENT=CartIQCrawler/1.2.0 (+https://crawler.example.com/about)
 CRAWLER_CONTACT_URL=https://crawler.example.com/contact
 ~~~
 
-CRAWLER_USER_AGENT replaces the default. If CRAWLER_CONTACT_URL is set, the crawler appends it as an additional +URL token. Use a stable URL monitored by the team operating the crawler. The same resulting value is sent by the sitemap aiohttp client, worker page-fetch sessions and Playwright browser contexts.
+CRAWLER_USER_AGENT customises the identity, but the `CartIQCrawler/` product token can't be removed: if the configured value does not start with it, the default crawler identity is prefixed to the configured value, so the crawler never presents itself as a browser. If CRAWLER_CONTACT_URL is set, the crawler appends it as an additional +URL token. Use a stable URL monitored by the team operating the crawler. The same resulting value is sent by the sitemap aiohttp client, worker page-fetch sessions and Playwright browser contexts.
 
 ## Politeness and per-domain controls
 
