@@ -108,16 +108,16 @@ LOG_LEVEL=INFO
 LOG_FORMAT=text
 ```
 
-## Responsible crawling
-
-The crawler sends an identifying User-Agent for sitemap, page and Playwright requests. Configure `CRAWLER_USER_AGENT` and optionally `CRAWLER_CONTACT_URL` in the environment; see [Responsible crawling](docs/responsible-crawling.md) for identity, per-domain rate/frequency settings, robots.txt status, persisted page data and site-owner opt-out guidance.
-
 `LOG_LEVEL` accepts the standard level names (`DEBUG`, `INFO`, `WARNING`,
 `ERROR`, `CRITICAL`). `LOG_FORMAT` is `text` (default) or `json`, which emits
 one JSON object per line (`timestamp`, `level`, `logger`, `message`,
 `process`, plus `exc_info` and any `extra=` fields) for log pipelines such as
 Loki, Elasticsearch, CloudWatch or Datadog. Logging is configured once per
 process in `app/logging_config.py`; uvicorn/gunicorn logs use the same format.
+
+## Responsible crawling
+
+The crawler sends an identifiable `CartIQCrawler/<version>` User-Agent on every request. Configure `CRAWLER_USER_AGENT` and optionally `CRAWLER_CONTACT_URL` in the environment; see [Responsible crawling](docs/responsible-crawling.md) for identity, per-domain rate/frequency settings, robots.txt status, persisted page data and site-owner opt-out guidance.
 
 ## Domain Configuration
 
