@@ -1,17 +1,17 @@
 """Browser connection pool for reliable JavaScript rendering with resource management."""
 import asyncio
 import logging
+import os
 import time
 from typing import Optional, Dict, Any, List
 from dataclasses import dataclass, field
 from contextlib import asynccontextmanager
+
 from playwright.async_api import async_playwright, Browser, BrowserContext, Page
-import os
 from dotenv import load_dotenv
 
-load_dotenv()
-
 from utils.crawler_identity import crawler_user_agent
+load_dotenv()
 
 logger = logging.getLogger(__name__)
 

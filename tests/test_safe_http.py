@@ -95,17 +95,18 @@ async def test_session_does_not_connect_to_loopback():
         await runner.cleanup()
 
 
-def test_public_session_uses_configured_crawler_user_agent(monkeypatch):
+@pytest.mark.asyncio
+async def test_public_session_uses_configured_crawler_user_agent(monkeypatch):
     from utils.crawler_identity import DEFAULT_USER_AGENT, crawler_user_agent
 
     monkeypatch.delenv("CRAWLER_USER_AGENT", raising=False)
     monkeypatch.delenv("CRAWLER_CONTACT_URL", raising=False)
-    with public_session() as session:
+    async with public_session() as session:
         assert session.headers["User-Agent"] == DEFAULT_USER_AGENT
 
     monkeypatch.setenv("CRAWLER_USER_AGENT", "ExampleCrawler/2.0")
     monkeypatch.setenv("CRAWLER_CONTACT_URL", "https://example.com/contact")
-    with public_session() as session:
+    async with public_session() as session:
         expected = "ExampleCrawler/2.0 +https://example.com/contact"
         assert crawler_user_agent() == expected
         assert session.headers["User-Agent"] == expected
