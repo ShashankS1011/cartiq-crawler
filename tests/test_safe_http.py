@@ -1,6 +1,7 @@
+from types import SimpleNamespace
+
 import pytest
 from aiohttp import web
-from types import SimpleNamespace
 
 from utils.safe_http import (
     BlockedDestination,
@@ -104,10 +105,10 @@ async def test_public_session_uses_configured_crawler_user_agent(monkeypatch):
     async with public_session() as session:
         assert session.headers["User-Agent"] == DEFAULT_USER_AGENT
 
-    monkeypatch.setenv("CRAWLER_USER_AGENT", "ExampleCrawler/2.0")
+    monkeypatch.setenv("CRAWLER_USER_AGENT", "CartIQCrawler/2.0")
     monkeypatch.setenv("CRAWLER_CONTACT_URL", "https://example.com/contact")
     async with public_session() as session:
-        expected = "ExampleCrawler/2.0 +https://example.com/contact"
+        expected = "CartIQCrawler/2.0 +https://example.com/contact"
         assert crawler_user_agent() == expected
         assert session.headers["User-Agent"] == expected
 
@@ -115,9 +116,9 @@ async def test_public_session_uses_configured_crawler_user_agent(monkeypatch):
 @pytest.mark.asyncio
 async def test_configured_user_agent_is_sent_on_outgoing_aiohttp_request(monkeypatch):
     from aiohttp.resolver import DefaultResolver
-    import utils.safe_http as safe_http
+    from utils import safe_http
 
-    monkeypatch.setenv("CRAWLER_USER_AGENT", "ExampleCrawler/2.0")
+    monkeypatch.setenv("CRAWLER_USER_AGENT", "CartIQCrawler/2.0")
     monkeypatch.setenv("CRAWLER_CONTACT_URL", "https://example.com/contact")
     monkeypatch.setattr(safe_http, "PublicResolver", DefaultResolver)
 
@@ -142,6 +143,6 @@ async def test_configured_user_agent_is_sent_on_outgoing_aiohttp_request(monkeyp
         async with public_session() as session:
             async with session.get(f"http://127.0.0.1:{port}/") as response:
                 assert response.status == 200
-        assert seen["user_agent"] == "ExampleCrawler/2.0 +https://example.com/contact"
+        assert seen["user_agent"] == "CartIQCrawler/2.0 +https://example.com/contact"
     finally:
         await runner.cleanup()
