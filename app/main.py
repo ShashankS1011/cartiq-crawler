@@ -12,12 +12,16 @@ from services.javascript_renderer import get_js_renderer, shutdown_js_renderer
 from services.browser_pool import get_browser_pool, shutdown_browser_pool
 import logging
 
-# Set up logging
+from logging_config import configure_logging
+
+configure_logging()
 logger = logging.getLogger(__name__)
 
 # FastAPI setup
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    app.state.startup_complete = False
+
     # Add any startup initialization here
     logger.info("Starting application initialization...")
     await sync_domains()
@@ -31,9 +35,11 @@ async def lifespan(app: FastAPI):
     # Initialize JavaScript renderer and browser pool (lazy initialization in background)
     logger.info("JavaScript renderer and browser pool will be initialized on first use")
 
+    app.state.startup_complete = True
     yield
 
     # Add any cleanup code here
+    app.state.startup_complete = False
     logger.info("Shutting down services...")
     await shutdown_fastqueue_service()
     await shutdown_js_renderer()

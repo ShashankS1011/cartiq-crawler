@@ -1,5 +1,8 @@
 # CartIQ Crawler
 
+[![CI](https://github.com/cartiq-ai/cartiq-crawler/actions/workflows/ci.yml/badge.svg)](https://github.com/cartiq-ai/cartiq-crawler/actions/workflows/ci.yml)
+[![License](https://img.shields.io/github/license/cartiq-ai/cartiq-crawler)](LICENSE)
+
 CartIQ Crawler is an intelligent web crawling and data extraction system designed for e-commerce domains. It automatically discovers URLs through sitemap parsing and uses local LLMs to classify and extract structured data from HTML pages.
 
 ## Key Features
@@ -99,11 +102,22 @@ WORKER_CONCURRENCY=4
 
 # LLM Model configuration
 LLM_MODEL_PATH=/app/models/tinyllama.gguf
+
+# Logging configuration
+LOG_LEVEL=INFO
+LOG_FORMAT=text
 ```
 
 ## Responsible crawling
 
 The crawler sends an identifying User-Agent for sitemap, page and Playwright requests. Configure `CRAWLER_USER_AGENT` and optionally `CRAWLER_CONTACT_URL` in the environment; see [Responsible crawling](docs/responsible-crawling.md) for identity, per-domain rate/frequency settings, robots.txt status, persisted page data and site-owner opt-out guidance.
+
+`LOG_LEVEL` accepts the standard level names (`DEBUG`, `INFO`, `WARNING`,
+`ERROR`, `CRITICAL`). `LOG_FORMAT` is `text` (default) or `json`, which emits
+one JSON object per line (`timestamp`, `level`, `logger`, `message`,
+`process`, plus `exc_info` and any `extra=` fields) for log pipelines such as
+Loki, Elasticsearch, CloudWatch or Datadog. Logging is configured once per
+process in `app/logging_config.py`; uvicorn/gunicorn logs use the same format.
 
 ## Domain Configuration
 
@@ -154,11 +168,38 @@ poetry run python app/worker_runner.py
 # Check application health
 curl http://localhost:8000/monitoring/health
 
+# Check application liveness
+curl http://localhost:8000/monitoring/live
+
+# Check application readiness
+curl http://localhost:8000/monitoring/ready
+
 # Get application metrics
 curl http://localhost:8000/monitoring/metrics
 
 # Get system status
 curl http://localhost:8000/monitoring/status
+```
+
+The `/monitoring/health` endpoint returns HTTP 503 when the database is unhealthy.
+
+Use these Kubernetes probes to distinguish process liveness from application readiness:
+
+```yaml
+livenessProbe:
+  httpGet:
+    path: /monitoring/live
+    port: 8000
+  initialDelaySeconds: 10
+  periodSeconds: 30
+
+readinessProbe:
+  httpGet:
+    path: /monitoring/ready
+    port: 8000
+  initialDelaySeconds: 5
+  periodSeconds: 10
+  failureThreshold: 3
 ```
 
 ### Adding Domains
@@ -238,6 +279,12 @@ app/
 2. Create a feature branch
 3. Make your changes
 4. Submit a pull request
+
+## Releasing
+
+1. Move the `## [Unreleased]` entries in [CHANGELOG.md](CHANGELOG.md) into a new `## [X.Y.Z] - YYYY-MM-DD` section, bump `version` in `pyproject.toml`, and update the links at the bottom.
+2. Tag the release commit `vX.Y.Z` and push the tag (`git tag vX.Y.Z && git push origin vX.Y.Z`).
+3. The `Release` workflow creates the GitHub Release with that changelog section as its notes. It fails if the section is missing.
 
 ## Tests
 
